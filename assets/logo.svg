@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Gerador de Rótulo Postal">
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#ffc72c"/>
+  <!-- rótulo -->
+  <rect x="8" y="12" width="32" height="24" rx="3" fill="#ffffff" stroke="#004b8d" stroke-width="2.4"/>
+  <!-- faixa POSTAL -->
+  <path d="M33 12h4a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-4z" fill="#16283a"/>
+  <circle cx="36.5" cy="17.5" r="1.15" fill="#ffffff"/>
+  <circle cx="36.5" cy="22.5" r="1.15" fill="#ffffff"/>
+  <circle cx="36.5" cy="27.5" r="1.15" fill="#ffffff"/>
+  <circle cx="36.5" cy="32.5" r="1.15" fill="#ffffff"/>
+  <!-- destino e linhas do rótulo -->
+  <rect x="12" y="16.5" width="16" height="4" rx="2" fill="#004b8d"/>
+  <rect x="12" y="23.5" width="12" height="2.6" rx="1.3" fill="#5b6b7c"/>
+  <rect x="12" y="29" width="14" height="2.6" rx="1.3" fill="#5b6b7c"/>
+</svg>

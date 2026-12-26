@@ -1,0 +1,808 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20role%3D%22img%22%20aria-label%3D%22Gerador%20de%20R%C3%B3tulo%20Postal%22%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2244%22%20height%3D%2244%22%20rx%3D%2212%22%20fill%3D%22%23ffc72c%22%2F%3E%0A%20%20%3C%21--%20r%C3%B3tulo%20--%3E%0A%20%20%3Crect%20x%3D%228%22%20y%3D%2212%22%20width%3D%2232%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23004b8d%22%20stroke-width%3D%222.4%22%2F%3E%0A%20%20%3C%21--%20faixa%20POSTAL%20--%3E%0A%20%20%3Cpath%20d%3D%22M33%2012h4a3%203%200%200%201%203%203v18a3%203%200%200%201-3%203h-4z%22%20fill%3D%22%2316283a%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2236.5%22%20cy%3D%2217.5%22%20r%3D%221.15%22%20fill%3D%22%23ffffff%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2236.5%22%20cy%3D%2222.5%22%20r%3D%221.15%22%20fill%3D%22%23ffffff%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2236.5%22%20cy%3D%2227.5%22%20r%3D%221.15%22%20fill%3D%22%23ffffff%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2236.5%22%20cy%3D%2232.5%22%20r%3D%221.15%22%20fill%3D%22%23ffffff%22%2F%3E%0A%20%20%3C%21--%20destino%20e%20linhas%20do%20r%C3%B3tulo%20--%3E%0A%20%20%3Crect%20x%3D%2212%22%20y%3D%2216.5%22%20width%3D%2216%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23004b8d%22%2F%3E%0A%20%20%3Crect%20x%3D%2212%22%20y%3D%2223.5%22%20width%3D%2212%22%20height%3D%222.6%22%20rx%3D%221.3%22%20fill%3D%22%235b6b7c%22%2F%3E%0A%20%20%3Crect%20x%3D%2212%22%20y%3D%2229%22%20width%3D%2214%22%20height%3D%222.6%22%20rx%3D%221.3%22%20fill%3D%22%235b6b7c%22%2F%3E%0A%3C%2Fsvg%3E" type="image/svg+xml">
+<title>Gerador de Rótulo Postal</title>
+<style>
+  :root{
+    /* Paleta azul + amarelo */
+    --bg:#eef3f8; --panel:#ffffff; --ink:#16283a; --muted:#5b6b7c;
+    --line:#d7e1ec; --field:#fbfdff; --accent:#004b8d; --accent-ink:#ffffff;
+    --danger:#c0392b; --ok:#1e7d4f;
+    --azul:#004b8d; --azul-escuro:#003a6e; --azul-claro:#e8f1f9;
+    --amarelo:#ffc72c; --amarelo-hover:#ffcf4d; --titulo:#003a6e;
+    --sombra:0 2px 6px rgba(0,58,110,.06), 0 10px 28px rgba(0,58,110,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1b2a; --panel:#16283a; --ink:#eef3f8; --muted:#a9bccd;
+      --line:#2c4258; --field:#1d3249; --accent:#ffc72c; --accent-ink:#003a6e;
+      --danger:#f28b82; --ok:#7fd79a;
+      --azul-claro:#1d3249; --titulo:#ffffff;
+      --sombra:0 2px 6px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height:100vh; display:flex; flex-direction:column;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .layout{
+    display:grid; grid-template-columns:minmax(320px,400px) 1fr; gap:18px;
+    width:100%; max-width:1280px; margin:0 auto; padding:22px 18px 8px;
+    align-items:start; flex:1;
+  }
+
+  /* Barra superior e rodapé */
+  .topbar{
+    background:linear-gradient(120deg, var(--azul-escuro), var(--azul) 65%);
+    border-bottom:4px solid var(--amarelo); color:#fff;
+    position:sticky; top:0; z-index:50;
+    box-shadow:0 4px 18px rgba(0,58,110,.25);
+  }
+  .topbar-inner{
+    max-width:1280px; margin:0 auto; padding:12px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .brand-mark{width:44px; height:44px; flex:none;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+  .brand-text{display:flex; flex-direction:column; line-height:1.15}
+  .brand-name{font-size:20px; font-weight:800; letter-spacing:.2px; white-space:nowrap}
+  .brand-sub{font-size:13px; color:#cfe2f2; font-weight:500}
+  .brand-badge{
+    border:1.5px solid rgba(255,255,255,.55); border-radius:999px;
+    padding:8px 16px; font-size:14px; font-weight:600; white-space:nowrap;
+  }
+  .site-footer{
+    margin-top:30px; padding:22px 16px 26px; text-align:center;
+    color:var(--muted); font-size:15px; border-top:1px solid var(--line);
+  }
+  .site-footer a{
+    color:var(--accent); font-weight:800; text-decoration:none;
+    border-bottom:2px solid var(--amarelo); padding-bottom:1px;
+  }
+  .site-footer a:hover{color:var(--titulo); border-bottom-color:var(--accent)}
+  @media (max-width:560px){
+    .topbar-inner{padding:10px 14px}
+    .brand-name{font-size:17px}
+    .brand-sub{font-size:12px}
+    .brand-mark{width:38px; height:38px}
+    .brand-badge{display:none}
+  }
+  :focus-visible{outline:3px solid var(--amarelo); outline-offset:2px}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr; padding:12px; gap:14px}
+  }
+  .panel{
+    background:var(--panel); border:1px solid var(--line);
+    border-top:6px solid var(--amarelo); border-radius:16px;
+    padding:20px; box-shadow:var(--sombra);
+  }
+  @media (min-width:861px){ .panel{position:sticky; top:96px} }
+  h1{font-size:22px; font-weight:800; color:var(--titulo); margin:0 0 4px; line-height:1.2}
+  .sub{color:var(--muted); font-size:14px; line-height:1.45; margin:0 0 16px}
+  .field{margin-bottom:12px}
+  .field label{display:block; font-size:14px; font-weight:700; color:var(--titulo); margin-bottom:6px}
+  .field label .opt{font-weight:400; color:var(--muted)}
+  .field input{
+    width:100%; min-height:46px; padding:11px 14px; font-size:16px;
+    font-family:inherit; color:var(--ink); background:var(--field);
+    border:1.5px solid var(--line); border-radius:12px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .field input:focus{border-color:var(--azul); box-shadow:0 0 0 4px rgba(255,199,44,.45)}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .hint{font-size:13px; color:var(--muted); line-height:1.45; margin:2px 0 14px}
+  .buttons{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:4px}
+  button{
+    min-height:46px; padding:10px 14px; font-size:15px; font-weight:700;
+    font-family:inherit; border-radius:999px; cursor:pointer;
+    border:1.5px solid var(--line); background:var(--panel); color:var(--titulo);
+    transition:background .2s, transform .15s, box-shadow .2s;
+  }
+  button:hover{background:var(--azul-claro)}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);
+    box-shadow:0 4px 14px rgba(0,75,141,.3)}
+  button.primary:hover{background:var(--azul-escuro); color:#fff}
+  @media (prefers-color-scheme: dark){
+    button.primary:hover{background:var(--amarelo-hover); color:var(--azul-escuro)}
+  }
+  button.danger{color:var(--danger); border-color:#e3a49c}
+  button.danger:hover{background:#fdecea}
+  @media (prefers-color-scheme: dark){ button.danger:hover{background:#3a2320} }
+  .print-btn{
+    width:100%; min-height:54px; margin-top:10px; font-size:17px; font-weight:800;
+    background:var(--amarelo); border-color:var(--amarelo); color:var(--azul-escuro);
+    box-shadow:0 3px 10px rgba(255,199,44,.45);
+  }
+  .print-btn:hover{background:var(--amarelo-hover); transform:translateY(-1px)}
+  .preview-head .print-btn{width:auto; min-height:44px; margin-top:0; font-size:15px; padding:10px 18px}
+  .check{
+    display:flex; align-items:center; gap:10px; min-height:44px;
+    font-size:15px; cursor:pointer; margin-top:8px;
+  }
+  .check input{width:22px; height:22px; accent-color:var(--accent); flex:none}
+  .counter{
+    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    border-top:1px solid var(--line); margin-top:12px; padding-top:12px;
+    font-size:15px; font-weight:700;
+  }
+  .counter span{color:var(--muted); font-weight:400}
+  h2{font-size:16px; font-weight:800; color:var(--titulo); margin:18px 0 8px}
+  .list{list-style:none; margin:0; padding:0; display:grid; gap:7px}
+  .list li{display:flex; align-items:stretch; gap:7px}
+  .list .load{
+    flex:1; text-align:left; font-weight:400; min-height:48px;
+    display:block; overflow:hidden; border-radius:12px; color:var(--ink);
+    border-left:5px solid var(--amarelo);
+  }
+  .list .load b{
+    display:block; font-size:15px; text-transform:uppercase;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .list .load small{
+    display:block; color:var(--muted); font-size:13px; margin-top:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .list .remove{flex:none; width:46px; padding:0; font-size:20px; color:var(--danger); border-radius:12px}
+  .empty-list{color:var(--muted); font-size:14px; margin:0}
+  .instructions{
+    margin-top:16px; border-top:1px solid var(--line); padding-top:12px;
+    font-size:14px; line-height:1.55; color:var(--muted);
+  }
+  .instructions b{color:var(--titulo)}
+  .instructions ul{margin:6px 0 0; padding-left:20px}
+  .feedback{min-height:20px; font-size:14px; color:var(--ok); font-weight:700; margin:10px 0 0}
+
+  .preview{min-width:0}
+  .preview-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    gap:10px; flex-wrap:wrap; margin:2px 2px 10px;
+  }
+  .preview-head h2{margin:0; font-size:18px}
+  .preview-head span{color:var(--muted); font-size:14px}
+  .sheets-viewport{position:relative; overflow:hidden; width:100%}
+  .sheets{
+    width:210mm; transform-origin:top left;
+    display:grid; gap:8mm;
+  }
+  .sheet{
+    width:210mm; height:297mm; background:#fff; flex:none;
+    padding:16.5mm 20mm;
+    display:grid; grid-template-columns:80mm 80mm; grid-template-rows:repeat(4,60mm);
+    column-gap:10mm; row-gap:8mm; align-content:start;
+    box-shadow:0 2px 6px rgba(0,58,110,.08), 0 14px 34px rgba(0,58,110,.16);
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .sheet-empty{
+    grid-column:1 / -1; color:#666; font-size:16px; text-align:center;
+    padding-top:30mm; line-height:1.6;
+  }
+
+  .label{
+    width:80mm; height:60mm; background:#fff; color:#000; flex:none;
+    display:flex; overflow:hidden; position:relative;
+    font-family:Arial, Helvetica, sans-serif;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .label.cut{outline:.25mm dashed #9a9a9a; outline-offset:.8mm}
+  .label-main{
+    width:62mm; height:60mm; flex:none;
+    border-right:.35mm solid #000;
+    display:flex; flex-direction:column;
+  }
+  .label-top{height:31mm; flex:none; position:relative}
+  .logo{position:absolute; left:1.6mm; top:1.8mm; width:14.5mm}
+  .logo svg{display:block; width:14.5mm; height:9.6mm}
+  .logo .logo-text{
+    font-size:2.9mm; font-weight:900; letter-spacing:-.16mm; line-height:1.3;
+    border-top:.45mm solid #000; border-bottom:.45mm solid #000;
+    margin-top:.7mm; text-align:center; white-space:nowrap;
+  }
+  .destino{
+    position:absolute; left:17.5mm; right:1mm; top:1mm; bottom:4.6mm;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-weight:900; text-transform:uppercase; line-height:1.08;
+    overflow:hidden; word-break:normal; overflow-wrap:normal;
+  }
+  .codes{
+    position:absolute; left:1mm; right:1mm; bottom:.7mm;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    font-size:2.5mm; line-height:1;
+  }
+  .label-grid{
+    height:29mm; flex:none; border-top:.35mm solid #000;
+    display:grid; grid-template-columns:5.5mm 30.5mm 26mm;
+    grid-template-rows:14.5mm 14.5mm;
+  }
+  .narrow{grid-row:1 / 3; border-right:.35mm solid #000}
+  .cell{position:relative; overflow:hidden; padding:4.6mm 1mm .8mm}
+  .cell.mid{border-right:.35mm solid #000}
+  .cell.bottom{border-top:.35mm solid #000}
+  .cell .cell-label{
+    position:absolute; left:1.2mm; top:.9mm;
+    font-size:2.9mm; line-height:1; white-space:nowrap;
+  }
+  .cell .value{
+    height:100%; display:flex; align-items:center; justify-content:center;
+    text-align:center; font-weight:900; text-transform:uppercase;
+    line-height:1.05; overflow:hidden; word-break:normal; overflow-wrap:normal;
+  }
+  .spacer{width:7mm; flex:none}
+  .postal{
+    width:11mm; height:60mm; flex:none; background:#000; color:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
+    font-size:7.2mm; font-weight:700; line-height:1;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+
+  @page{size:A4 portrait; margin:0}
+  @media print{
+    body{background:#fff; padding:0}
+    .layout{display:block; max-width:none; margin:0; padding:0}
+    .panel, .preview-head, .topbar, .site-footer{display:none !important}
+    .sheets-viewport{overflow:visible; height:auto !important}
+    .sheets{transform:none !important; gap:0; width:210mm}
+    .sheet{box-shadow:none; page-break-after:always; break-after:page}
+    .sheet:last-child{page-break-after:auto; break-after:auto}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="brand-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Gerador de Rótulo Postal">
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#ffc72c"/>
+  <!-- rótulo -->
+  <rect x="8" y="12" width="32" height="24" rx="3" fill="#ffffff" stroke="#004b8d" stroke-width="2.4"/>
+  <!-- faixa POSTAL -->
+  <path d="M33 12h4a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-4z" fill="#16283a"/>
+  <circle cx="36.5" cy="17.5" r="1.15" fill="#ffffff"/>
+  <circle cx="36.5" cy="22.5" r="1.15" fill="#ffffff"/>
+  <circle cx="36.5" cy="27.5" r="1.15" fill="#ffffff"/>
+  <circle cx="36.5" cy="32.5" r="1.15" fill="#ffffff"/>
+  <!-- destino e linhas do rótulo -->
+  <rect x="12" y="16.5" width="16" height="4" rx="2" fill="#004b8d"/>
+  <rect x="12" y="23.5" width="12" height="2.6" rx="1.3" fill="#5b6b7c"/>
+  <rect x="12" y="29" width="14" height="2.6" rx="1.3" fill="#5b6b7c"/>
+</svg>
+      <span class="brand-text">
+        <span class="brand-name">Gerador de Rótulo Postal</span>
+        <span class="brand-sub">Rótulos postais prontos para imprimir</span>
+      </span>
+    </div>
+    <span class="brand-badge">Rótulo 8,0 × 6,0 cm · 8 por folha A4</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <section class="panel" aria-label="Dados do rótulo">
+    <h1>Gerador de Rótulo Postal</h1>
+    <p class="sub">Rótulo de 8,0 × 6,0 cm. Preencha, monte a folha A4 (8 rótulos por folha) e imprima.</p>
+
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <label for="destino">Destino / Centralizador</label>
+        <input id="destino" type="text" placeholder="Ex.: CENTRALIZADOR EXEMPLO" maxlength="60">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="origem">Origem</label>
+          <input id="origem" type="text" placeholder="Ex.: UNIDADE DE ORIGEM" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="especie">Espécie</label>
+          <input id="especie" type="text" placeholder="Ex.: PAC" maxlength="40">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="peso">Peso (kg) <span class="opt">(opcional)</span></label>
+          <input id="peso" type="text" inputmode="decimal" placeholder="Ex.: 1,250" maxlength="12">
+        </div>
+        <div class="field">
+          <label for="selo">Selo plástico <span class="opt">(opcional)</span></label>
+          <input id="selo" type="text" placeholder="Nº do selo" maxlength="30">
+        </div>
+      </div>
+      <div class="field">
+        <label for="quantidade">Quantidade de cópias</label>
+        <input id="quantidade" type="number" min="1" max="64" step="1" value="1" inputmode="numeric">
+      </div>
+      <p class="hint">Peso e selo podem ficar em branco para preencher à mão depois. Para um rótulo de cada centralizador, adicione um por um: depois de adicionar, o destino fica selecionado para você só digitar o próximo.</p>
+
+      <div class="buttons">
+        <button type="button" id="btnAdd" class="primary">Adicionar à folha</button>
+        <button type="button" id="btnOnly">Gerar só este(s)</button>
+        <button type="button" id="btnFull">Folha cheia (8 iguais)</button>
+        <button type="button" id="btnClear" class="danger">Limpar folha</button>
+      </div>
+
+      <button type="button" class="print-btn js-print">Imprimir / Salvar PDF</button>
+
+      <label class="check" for="cutLines">
+        <input type="checkbox" id="cutLines" checked>
+        Mostrar linhas de corte tracejadas
+      </label>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="counter">
+      <div id="counterLabels">1 rótulo</div>
+      <span id="counterSheets">1 folha A4</span>
+    </div>
+
+    <h2>Rótulos na folha</h2>
+    <p class="hint" style="margin-bottom:8px">Toque em um rótulo para recarregar os dados dele no formulário.</p>
+    <ul class="list" id="labelList"></ul>
+    <p class="empty-list" id="emptyList" hidden>Nenhum rótulo na folha ainda.</p>
+
+    <div class="instructions">
+      <b>Na hora de imprimir:</b>
+      <ul>
+        <li>Toque em <b>Imprimir / Salvar PDF</b>: a folha abre em uma nova aba, só com os rótulos. Nela, use o <b>menu do navegador (⋮ ou compartilhar) → Imprimir</b>; para salvar, escolha <b>“Salvar como PDF”</b> como destino</li>
+        <li>Papel <b>A4</b>, orientação <b>retrato</b></li>
+        <li>Escala <b>100%</b> — sem “ajustar à página”</li>
+        <li>Margens: <b>nenhuma</b></li>
+        <li>Ativar <b>gráficos de fundo</b> (para a faixa preta POSTAL sair)</li>
+        <li>Confira o primeiro com a régua: <b>8,0 × 6,0 cm</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="preview" aria-label="Prévia da folha A4">
+    <div class="preview-head">
+      <h2>Folha A4</h2>
+      <span>Prévia reduzida na tela · impressão em tamanho real</span>
+      <button type="button" class="print-btn js-print">Imprimir / Salvar PDF</button>
+    </div>
+    <div class="sheets-viewport" id="viewport">
+      <div class="sheets" id="sheets"></div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="site-footer">
+  Desenvolvido por <a href="https://www.linkedin.com/in/devdouglas97/" target="_blank" rel="noopener noreferrer" title="LinkedIn de Douglas">Douglas</a>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "gerador-rotulo-postal-v2";
+  var DRAFT_KEY = "gerador-rotulo-postal-draft";
+  var MM_PX = 96 / 25.4;
+  var SHEET_H_MM = 297, SHEET_GAP_MM = 8;
+
+  var els = {
+    destino: document.getElementById("destino"),
+    origem: document.getElementById("origem"),
+    especie: document.getElementById("especie"),
+    peso: document.getElementById("peso"),
+    selo: document.getElementById("selo"),
+    quantidade: document.getElementById("quantidade"),
+    cutLines: document.getElementById("cutLines"),
+    sheets: document.getElementById("sheets"),
+    viewport: document.getElementById("viewport"),
+    list: document.getElementById("labelList"),
+    emptyList: document.getElementById("emptyList"),
+    counterLabels: document.getElementById("counterLabels"),
+    counterSheets: document.getElementById("counterSheets"),
+    feedback: document.getElementById("feedback")
+  };
+
+  function isBlank(l){
+    return !l.destino.trim() && !l.origem.trim() && !l.especie.trim() &&
+           !l.peso.trim() && !l.selo.trim();
+  }
+
+  var labels = [];
+  var cutLines = true;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var data = JSON.parse(raw);
+        if(data && Array.isArray(data.labels)){
+          labels = data.labels.map(function(l){
+            return {
+              destino: String(l.destino || ""),
+              origem: String(l.origem || ""),
+              especie: String(l.especie || ""),
+              peso: String(l.peso || ""),
+              selo: String(l.selo || "")
+            };
+          });
+          if(data.v !== 2 && labels.length && isBlank(labels[0])) labels.shift();
+        }
+        if(data && typeof data.cutLines === "boolean") cutLines = data.cutLines;
+      }
+      var draftRaw = localStorage.getItem(DRAFT_KEY);
+      if(draftRaw){
+        var d = JSON.parse(draftRaw);
+        if(d && typeof d === "object"){
+          els.destino.value = d.destino || "";
+          els.origem.value  = d.origem  || "";
+          els.especie.value = d.especie || "";
+          els.peso.value    = d.peso    || "";
+          els.selo.value    = d.selo    || "";
+          if(d.quantidade) els.quantidade.value = d.quantidade;
+        }
+      }
+    }catch(e){ /* segue só na memória */ }
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({v: 2, labels: labels, cutLines: cutLines}));
+    }catch(e){ /* idem */ }
+  }
+
+  function saveDraft(){
+    try{
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        destino: els.destino.value, origem: els.origem.value,
+        especie: els.especie.value, peso: els.peso.value,
+        selo: els.selo.value, quantidade: els.quantidade.value
+      }));
+    }catch(e){}
+  }
+
+  function formatPeso(v){
+    var s = v.trim();
+    if(!s) return "";
+    s = s.replace(/[^\d.,]/g, "");
+    var lastDot = s.lastIndexOf("."), lastComma = s.lastIndexOf(",");
+    var decSep = Math.max(lastDot, lastComma);
+    if(decSep === -1) return s;
+    var intPart = s.slice(0, decSep).replace(/[.,]/g, "");
+    var decPart = s.slice(decSep + 1).replace(/[.,]/g, "");
+    if(!decPart) return intPart;
+    return intPart + "," + decPart;
+  }
+
+  function readForm(){
+    return {
+      destino: els.destino.value.trim(),
+      origem: els.origem.value.trim(),
+      especie: els.especie.value.trim(),
+      peso: formatPeso(els.peso.value),
+      selo: els.selo.value.trim()
+    };
+  }
+
+  function readQty(){
+    var q = parseInt(els.quantidade.value, 10);
+    if(isNaN(q) || q < 1) q = 1;
+    if(q > 64) q = 64;
+    if(els.quantidade.value !== String(q)) els.quantidade.value = q;
+    return q;
+  }
+
+  function copies(data, n){
+    var out = [];
+    for(var i = 0; i < n; i++) out.push(Object.assign({}, data));
+    return out;
+  }
+
+  function esc(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // Marca genérica do rótulo (envelope); troque pelo símbolo da sua operação se quiser.
+  var LOGO_SVG =
+    '<svg viewBox="0 0 100 66" aria-hidden="true">' +
+      '<rect x="0" y="0" width="100" height="66" fill="#000"/>' +
+      '<g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round">' +
+        '<rect x="15" y="15" width="70" height="36"/>' +
+        '<path d="M15 17 L50 42 L85 17"/>' +
+      '</g>' +
+    '</svg>';
+
+  function labelHTML(l){
+    return '' +
+    '<div class="label' + (cutLines ? ' cut' : '') + '">' +
+      '<div class="label-main">' +
+        '<div class="label-top">' +
+          '<div class="logo">' + LOGO_SVG + '<div class="logo-text">POSTAL</div></div>' +
+          '<div class="destino fit" data-max="7" data-min="3">' + esc(l.destino) + '</div>' +
+          '<div class="codes"><span>00000000-0</span><span>FC0000 / 00</span></div>' +
+        '</div>' +
+        '<div class="label-grid">' +
+          '<div class="narrow"></div>' +
+          '<div class="cell mid"><span class="cell-label">SELO PLÁSTICO</span>' +
+            '<div class="value fit" data-max="5" data-min="2.6">' + esc(l.selo) + '</div></div>' +
+          '<div class="cell"><span class="cell-label">PESO ( kg )</span>' +
+            '<div class="value fit" data-max="5.4" data-min="2.6">' + esc(l.peso) + '</div></div>' +
+          '<div class="cell mid bottom"><span class="cell-label">ORIGEM</span>' +
+            '<div class="value fit" data-max="5" data-min="2.6">' + esc(l.origem) + '</div></div>' +
+          '<div class="cell bottom"><span class="cell-label">ESPÉCIE</span>' +
+            '<div class="value fit" data-max="5" data-min="2.6">' + esc(l.especie) + '</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="spacer"></div>' +
+      '<div class="postal" aria-hidden="true"><span>P</span><span>O</span><span>S</span><span>T</span><span>A</span><span>L</span></div>' +
+    '</div>';
+  }
+
+  function fitText(el){
+    var max = parseFloat(el.getAttribute("data-max"));
+    var min = parseFloat(el.getAttribute("data-min"));
+    var txt = el.textContent.trim();
+    el.style.wordBreak = "normal";
+    el.style.overflowWrap = "normal";
+    if(!txt){ el.style.fontSize = max + "mm"; return; }
+
+    function overflow(){
+      return el.scrollWidth > el.clientWidth + 1 ||
+             el.scrollHeight > el.clientHeight + 1;
+    }
+
+    var size = max;
+    el.style.fontSize = size + "mm";
+    var guard = 0;
+    while(size > min && guard < 80 && overflow()){
+      size -= 0.25;
+      el.style.fontSize = size + "mm";
+      guard++;
+    }
+    if(overflow()){
+      el.style.wordBreak = "break-all";
+      guard = 0;
+      while(size > min && guard < 80 && overflow()){
+        size -= 0.25;
+        el.style.fontSize = size + "mm";
+        guard++;
+      }
+    }
+  }
+
+  function scalePreview(){
+    var w = els.viewport.clientWidth;
+    if(!w) return;
+    var sheetW = 210 * MM_PX;
+    var scale = Math.min(1, w / sheetW);
+    els.sheets.style.transform = "scale(" + scale + ")";
+    var n = els.sheets.querySelectorAll(".sheet").length || 1;
+    var totalHmm = n * SHEET_H_MM + (n - 1) * SHEET_GAP_MM;
+    els.viewport.style.height = (totalHmm * MM_PX * scale) + "px";
+  }
+
+  var resizeTimer = null;
+  function scalePreviewDebounced(){
+    if(resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(scalePreview, 80);
+  }
+
+  function render(){
+    var sheetCount = Math.max(1, Math.ceil(labels.length / 8));
+    var html = "";
+    for(var s = 0; s < sheetCount; s++){
+      html += '<div class="sheet">';
+      var chunk = labels.slice(s * 8, s * 8 + 8);
+      if(chunk.length === 0){
+        html += '<div class="sheet-empty">Folha vazia.<br>Preencha os dados e toque em “Adicionar à folha”.</div>';
+      }else{
+        for(var i = 0; i < chunk.length; i++) html += labelHTML(chunk[i]);
+      }
+      html += '</div>';
+    }
+    els.sheets.innerHTML = html;
+
+    var fits = els.sheets.querySelectorAll(".fit");
+    for(var f = 0; f < fits.length; f++) fitText(fits[f]);
+
+    els.counterLabels.textContent =
+      labels.length + (labels.length === 1 ? " rótulo" : " rótulos");
+    els.counterSheets.textContent =
+      sheetCount + (sheetCount === 1 ? " folha A4" : " folhas A4") +
+      " · 8 por folha";
+
+    els.emptyList.hidden = labels.length > 0;
+    els.list.innerHTML = labels.map(function(l, idx){
+      var title = l.destino.trim() ? esc(l.destino) : "(sem destino)";
+      var details = [l.origem, l.especie, l.peso ? l.peso + " kg" : "", l.selo ? "selo " + l.selo : ""]
+        .filter(function(x){ return x.trim(); }).join(" · ");
+      return '<li>' +
+        '<button type="button" class="load" data-load="' + idx + '" ' +
+          'aria-label="Recarregar no formulário o rótulo ' + (idx + 1) + '" ' +
+          'title="Recarregar no formulário">' +
+          '<b>' + (idx + 1) + '. ' + title + '</b>' +
+          '<small>' + (details ? esc(details) : "em branco") + '</small>' +
+        '</button>' +
+        '<button type="button" class="remove" data-remove="' + idx + '" ' +
+          'aria-label="Remover rótulo ' + (idx + 1) + '">×</button>' +
+      '</li>';
+    }).join("");
+
+    els.cutLines.checked = cutLines;
+    scalePreview();
+    save();
+  }
+
+  function say(msg){
+    els.feedback.textContent = msg;
+    if(say._t) clearTimeout(say._t);
+    say._t = setTimeout(function(){ els.feedback.textContent = ""; }, 6000);
+  }
+
+  function confirmOverwrite(){
+    if(labels.length === 0) return true;
+    return confirm("Isso vai substituir os " + labels.length +
+      " rótulo(s) atuais na folha. Continuar?");
+  }
+
+  document.getElementById("btnAdd").addEventListener("click", function(){
+    var data = readForm(), q = readQty();
+    labels = labels.concat(copies(data, q));
+    render();
+    say(q === 1 ? "Rótulo adicionado à folha." : q + " rótulos adicionados à folha.");
+    els.destino.focus();
+    els.destino.select();
+  });
+
+  document.getElementById("btnOnly").addEventListener("click", function(){
+    if(!confirmOverwrite()) return;
+    var data = readForm(), q = readQty();
+    labels = copies(data, q);
+    render();
+    say(q === 1 ? "Folha gerada com 1 rótulo." : "Folha gerada com " + q + " rótulos iguais.");
+  });
+
+  document.getElementById("btnFull").addEventListener("click", function(){
+    if(!confirmOverwrite()) return;
+    labels = copies(readForm(), 8);
+    render();
+    say("Folha cheia: 8 rótulos iguais.");
+  });
+
+  function allStyles(){
+    var out = "";
+    var styles = document.querySelectorAll("style");
+    for(var i = 0; i < styles.length; i++) out += styles[i].textContent + "\n";
+    return out;
+  }
+
+  function openPrintSheet(){
+    if(labels.length === 0){
+      say("Adicione pelo menos um rótulo antes de imprimir.");
+      return;
+    }
+    var css = allStyles();
+    var extraCss =
+      "body{background:#eef3f8;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      ".banner{position:sticky;top:0;z-index:10;background:#004b8d;color:#fff;" +
+      "font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;" +
+      "padding:12px 16px}" +
+      ".wrap{transform-origin:top center;margin:12px auto;width:max-content}" +
+      "@media print{body{background:#fff;height:auto !important}" +
+      ".banner{display:none !important}.wrap{margin:0;transform:none !important}" +
+      ".sheets{transform:none !important}}";
+    var scaleScript =
+      "var s=document.getElementById('sheets');" +
+      "var w=document.getElementById('wrap');" +
+      "function fit(){var vw=document.documentElement.clientWidth;" +
+      "var sheetW=210*96/25.4;var k=Math.min(1,(vw-24)/sheetW);" +
+      "s.style.transform='scale('+k+')';" +
+      "var n=s.querySelectorAll('.sheet').length||1;" +
+      "var totalH=(n*297+(n-1)*8)*96/25.4;" +
+      "w.style.height=(totalH*k)+'px';w.style.width=(sheetW*k)+'px';}" +
+      "window.addEventListener('resize',fit);fit();";
+    var doc =
+      "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+      "<title>Rótulos Postais — imprimir</title>" +
+      "<style>" + css + extraCss + "</style></head><body>" +
+      "<div class=\"banner\"><b>Folha pronta.</b> Para imprimir ou salvar em PDF, " +
+      "use o menu do navegador (⋮ ou compartilhar) → <b>Imprimir</b>; para salvar, " +
+      "escolha <b>“Salvar como PDF”</b> como destino. Papel <b>A4</b>, escala " +
+      "<b>100%</b>, margens <b>nenhuma</b> e <b>gráficos de fundo</b> ativados.</div>" +
+      "<div class=\"wrap\" id=\"wrap\"><div class=\"sheets\" id=\"sheets\">" +
+      els.sheets.innerHTML + "</div></div>" +
+      "<script>" + scaleScript + "<\/script>" +
+      "</body></html>";
+    var url = URL.createObjectURL(new Blob([doc], {type: "text/html"}));
+    var win = window.open(url, "_blank");
+    if(win){
+      say("Folha aberta em nova aba: use o menu do navegador para imprimir ou salvar em PDF.");
+    }else{
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "rotulos-postais.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      say("A nova aba foi bloqueada, então baixei a folha como arquivo: abra ele e use o menu do navegador para imprimir ou salvar em PDF.");
+    }
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  }
+
+  var printBtns = document.querySelectorAll(".js-print");
+  for(var p = 0; p < printBtns.length; p++){
+    printBtns[p].addEventListener("click", openPrintSheet);
+  }
+
+  document.getElementById("btnClear").addEventListener("click", function(){
+    if(!confirmOverwrite()) return;
+    labels = [];
+    render();
+    say("Folha limpa.");
+  });
+
+  els.cutLines.addEventListener("change", function(){
+    cutLines = els.cutLines.checked;
+    render();
+  });
+
+  els.peso.addEventListener("blur", function(){
+    els.peso.value = formatPeso(els.peso.value);
+  });
+
+  ["destino","origem","especie","peso","selo","quantidade"].forEach(function(k){
+    els[k].addEventListener("input", function(){
+      if(k === "quantidade") readQty();
+      saveDraft();
+    });
+  });
+
+  els.list.addEventListener("click", function(ev){
+    var loadBtn = ev.target.closest("[data-load]");
+    var removeBtn = ev.target.closest("[data-remove]");
+    if(removeBtn){
+      var ri = parseInt(removeBtn.getAttribute("data-remove"), 10);
+      labels.splice(ri, 1);
+      render();
+      say("Rótulo removido.");
+      return;
+    }
+    if(loadBtn){
+      var l = labels[parseInt(loadBtn.getAttribute("data-load"), 10)];
+      if(!l) return;
+      els.destino.value = l.destino;
+      els.origem.value = l.origem;
+      els.especie.value = l.especie;
+      els.peso.value = l.peso;
+      els.selo.value = l.selo;
+      saveDraft();
+      say("Dados recarregados no formulário.");
+      els.destino.focus();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+  });
+
+  document.getElementById("form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    document.getElementById("btnAdd").click();
+  });
+
+  document.addEventListener("keydown", function(ev){
+    if((ev.ctrlKey || ev.metaKey) && ev.key === "Enter"){
+      ev.preventDefault();
+      document.getElementById("btnAdd").click();
+    }
+  });
+
+  window.addEventListener("resize", scalePreviewDebounced);
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
